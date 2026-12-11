@@ -1,5 +1,9 @@
 package fr.theoszanto.mc.materialspritesgenerator;
 
+import fr.theoszanto.mc.materialspritesgenerator.atlas.Atlases;
+import fr.theoszanto.mc.materialspritesgenerator.rules.MappingRule;
+import io.papermc.paper.ServerBuildInfo;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -8,46 +12,55 @@ import org.bukkit.Material;
 import org.bukkit.Registry;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
-import fr.theoszanto.mc.materialspritesgenerator.rules.MappingRule;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static fr.theoszanto.mc.materialspritesgenerator.rules.MappingRule.rule;
 
 public class MaterialSpritesGenerator extends JavaPlugin {
+	private static final Pattern PACKAGE_PATTERN = Pattern.compile("^package [^;]+;(.*)$");
 	public static final Map<Material, Component> SPRITES = new EnumMap<>(Material.class);
-	public static final Map<String, List<String>> ATLASES = new HashMap<>();
+	public static Atlases ATLASES = new Atlases();
 
 	@Override
 	public void onEnable() {
+		SPRITES.clear();
+		File dataFolder = this.getDataFolder();
+
 		this.saveDefaultConfig();
 		FileConfiguration config = this.getConfig();
-		String templateFileName = config.getString("template", "MaterialSprites.template.java");
-		String packageOverride = config.getString("package");
-		this.saveResource(templateFileName, false);
-		for (String atlas : config.getStringList("atlases")) {
+
+		// Load atlases content into memory
+		List<String> atlases = config.getStringList("atlases");
+		if (config.getBoolean("automatically-download-client-jar-and-compute-atlases", false)) {
+			String mcVersion = ServerBuildInfo.buildInfo().minecraftVersionId();
 			try {
-				this.saveResource("atlases/" + atlas + ".txt", false);
-			} catch (IllegalArgumentException ignored) {}
+				ATLASES = Atlases.generateFromClientJAR(mcVersion, atlases.stream().map(Key::key).toList(), new File(dataFolder, "clientJarCache"));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		} else {
+			for (String atlas : atlases) {
+				try {
+					this.saveResource("atlases/" + atlas + ".txt", false);
+				} catch (IllegalArgumentException ignored) {}
+			}
+			ATLASES = Atlases.loadFromExistingFiles(new File(dataFolder, "atlases"));
 		}
 
-		File dataFolder = this.getDataFolder();
-		loadAtlases(dataFolder);
-
+		// Load template content
+		String templateFileName = config.getString("template", "MaterialSprites.template.java");
+		this.saveResource(templateFileName, false);
 		String template;
 		try {
 			template = Files.readString(new File(dataFolder, templateFileName).toPath());
@@ -55,6 +68,7 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			throw new UncheckedIOException(e);
 		}
 
+		// Map each material to a sprite according to the rules
 		StringBuilder code = new StringBuilder();
 		for (Material material : Registry.MATERIAL) {
 			String resourceName = material.key().value();
@@ -71,11 +85,13 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			}
 		}
 
+		// Generate the resulting file
+		String packageOverride = config.getString("package");
 		try {
 			Files.writeString(new File(dataFolder, config.getString("output", "MaterialSprites.java")).toPath(), template.lines()
 					.map(line -> {
 						if (packageOverride != null) {
-							Matcher matcher = Pattern.compile("^package [^;]+;(.*)$").matcher(line);
+							Matcher matcher = PACKAGE_PATTERN.matcher(line);
 							if (matcher.matches())
 								return "package " + packageOverride + ";" + matcher.group(1);
 						}
@@ -92,6 +108,7 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			throw new UncheckedIOException(e);
 		}
 
+		// Compute and print some statistics
 		int spritesFound = SPRITES.size();
 		int spritesNotFound = 0;
 		for (Material material : Registry.MATERIAL) {
@@ -103,6 +120,7 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 		this.getLogger().info("Sprites found: " + spritesFound);
 		this.getLogger().info("Sprites not found: " + spritesNotFound);
 
+		// Stop server if requested
 		if (config.getBoolean("stop-server-after-generation", false)) {
 			this.getLogger().info("Material sprites mappings generation done, stopping server as requested!");
 			Bukkit.shutdown();
@@ -112,11 +130,10 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 		Objects.requireNonNull(this.getCommand("sprites")).setExecutor(new SpritesCommand());
 	}
 
-	private static final String MINECRAFT = "minecraft:";
-	private static final String ITEM = MINECRAFT + "item/";
-	private static final String BLOCK = MINECRAFT + "block/";
+	private static final String ITEM = "item/";
+	private static final String BLOCK = "block/";
 
-	private static final String ITEMS_ATLAS = "items";
+	private static final Key ITEMS_ATLAS = Key.key("items");
 
 	private static final List<MappingRule> RULES = List.of(
 			//<editor-fold desc="Mapping rules">
@@ -183,9 +200,9 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			rule().exact(Material.DRIED_KELP_BLOCK).overwrite(BLOCK + "dried_kelp_side").sprite(),
 			rule().exact(Material.LECTERN).overwrite(BLOCK + "bookshelf").sprite(),
 			rule().either(Material.LAVA_CAULDRON, Material.POWDER_SNOW_CAULDRON, Material.WATER_CAULDRON).overwrite(ITEM + "cauldron").sprite().atlas(ITEMS_ATLAS),
-			rule().exact(Material.DECORATED_POT).overwrite(MINECRAFT + "entity/decorated_pot/danger_pottery_pattern").sprite().atlas("decorated_pot"),
-			rule().exact(Material.BUBBLE_COLUMN).overwrite(MINECRAFT + "bubble").sprite().atlas("particles"),
-			rule().exact(Material.SHIELD).prepend(MINECRAFT + "container/slot/").sprite().atlas("gui"),
+			rule().exact(Material.DECORATED_POT).overwrite("entity/decorated_pot/danger_pottery_pattern").sprite().atlas(Key.key("decorated_pot")),
+			rule().exact(Material.BUBBLE_COLUMN).overwrite("bubble").sprite().atlas(Key.key("particles")),
+			rule().exact(Material.SHIELD).prepend("container/slot/").sprite().atlas(Key.key("gui")),
 
 			rule().exact(Material.REDSTONE_WIRE).overwrite(BLOCK + "redstone_dust_line0").sprite().color(NamedTextColor.DARK_RED),
 			rule().exact(Material.VINE).prepend(BLOCK).sprite().color(TextColor.color(0x48b518)),
@@ -254,32 +271,8 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			rule().prefix("waxed_", true).suffix("_slab", true).prepend(BLOCK).sprite(),
 			rule().prefix("waxed_", true).suffix("_stairs", true).prepend(BLOCK).sprite(),
 
-			rule().suffix("_wall_banner", true).prepend(MINECRAFT).append("_banner").sprite().atlas("map_decorations"),
-			rule().suffix("_banner").prepend(MINECRAFT).sprite().atlas("map_decorations")
+			rule().suffix("_wall_banner", true).append("_banner").sprite().atlas(Key.key("map_decorations")),
+			rule().suffix("_banner").sprite().atlas(Key.key("map_decorations"))
 			//</editor-fold>
 	);
-
-	private static void loadAtlases(File dataFolder) {
-		try (Stream<Path> list = Files.list(new File(dataFolder, "atlases").toPath())) {
-			ATLASES.putAll(list.collect(Collectors.toMap(
-					path -> {
-						String name = path.toFile().getName();
-						return name.endsWith(".txt") ? name.substring(0, name.length() - ".txt".length()) : name;
-					},
-					path -> {
-						try {
-							return Files.readAllLines(path).stream()
-									.map(String::trim)
-									.map(s -> s.split("\t")[0])
-									.filter(Predicate.not(String::isEmpty))
-									.toList();
-						} catch (IOException e) {
-							throw new UncheckedIOException(e);
-						}
-					}
-			)));
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
-		}
-	}
 }

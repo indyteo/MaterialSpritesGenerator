@@ -2,6 +2,7 @@ template: MaterialSprites.template.java
 output: MaterialSprites.java
 package: fr.theoszanto.mc.generated
 stop-server-after-generation: true
+automatically-download-client-jar-and-compute-atlases: true
 atlases:
   - blocks
   - decorated_pot

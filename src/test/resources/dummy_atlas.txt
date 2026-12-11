@@ -1,0 +1,5 @@
+minecraft:item/apple	x=0	y=98	w=16	h=16
+minecraft:block/bamboo_door_top	x=608	y=144	w=16	h=16
+minecraft:entity/enchantment/enchanting_table_book	x=0	y=128	w=64	h=32
+minecraft:player	x=30	y=42	w=8	h=8
+minecraft:missingno	x=1776	y=1552	w=16	h=16
