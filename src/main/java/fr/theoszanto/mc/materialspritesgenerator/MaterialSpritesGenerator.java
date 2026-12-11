@@ -155,7 +155,6 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			rule().either(Material.DAYLIGHT_DETECTOR, Material.SCAFFOLDING, Material.LILAC, Material.ROSE_BUSH, Material.PEONY, Material.TALL_SEAGRASS, Material.CARTOGRAPHY_TABLE).prepend(BLOCK).append("_top").sprite(),
 			rule().exact(Material.GRINDSTONE).prepend(BLOCK).append("_round").sprite(),
 			rule().exact(Material.CRAFTER).prepend(BLOCK).append("_north").sprite(),
-			rule().exact(Material.WHEAT).prepend(BLOCK).append("_stage7").sprite(),
 			rule().exact(Material.TORCHFLOWER_CROP).prepend(BLOCK).append("_stage1").sprite(),
 			rule().exact(Material.FROSTED_ICE).prepend(BLOCK).append("_3").sprite(),
 			rule().exact(Material.TRIAL_SPAWNER).prepend(BLOCK).append("_side_inactive").sprite(),
