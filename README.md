@@ -38,6 +38,7 @@ Here are some features or improvements I want to do with this project. There are
   - Some javadocs
 - Better errors handling
   - HTTP requests, stream reads, JSON deserializations...
+- Logging
 - Configurable mapping rules (instead of hard-coded ones)
 - Improved / new command(s) to help debugging / testing
   - `/sprites search <search>` to filter generated sprites by name, material, ID...

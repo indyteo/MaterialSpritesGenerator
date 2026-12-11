@@ -173,7 +173,7 @@ public class MaterialSpritesGenerator extends JavaPlugin {
 			rule().exact(Material.GRINDSTONE).prepend(BLOCK).append("_round").sprite(),
 			rule().exact(Material.CRAFTER).prepend(BLOCK).append("_north").sprite(),
 			rule().exact(Material.TORCHFLOWER_CROP).prepend(BLOCK).append("_stage1").sprite(),
-			rule().exact(Material.FROSTED_ICE).prepend(BLOCK).append("_3").sprite(),
+			rule().either(Material.FROSTED_ICE, Material.BRITTLE_ICE).prepend(BLOCK).append("_3").sprite(),
 			rule().exact(Material.TRIAL_SPAWNER).prepend(BLOCK).append("_side_inactive").sprite(),
 			rule().exact(Material.VAULT).prepend(BLOCK).append("_front_off").sprite(),
 			rule().exact(Material.TEST_BLOCK).prepend(BLOCK).append("_start").sprite(),

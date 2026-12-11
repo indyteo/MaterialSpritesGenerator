@@ -1,7 +1,7 @@
 name: MaterialSpritesGenerator
 version: "${project.version}"
 main: fr.theoszanto.mc.materialspritesgenerator.MaterialSpritesGenerator
-api-version: "26.3"
+api-version: "26.4.1"
 author: indyteo
 commands:
   sprites:
