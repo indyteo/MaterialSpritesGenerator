@@ -1,4 +1,6 @@
-package fr.theoszanto.mc.materialspritesgenerator.rules;
+package fr.theoszanto.mc.materialspritesgenerator.rules.abstracts;
+
+import fr.theoszanto.mc.materialspritesgenerator.rules.MappingRule;
 
 public class SuffixMappingRule extends MappingRule.Delegating {
 	private final String suffix;

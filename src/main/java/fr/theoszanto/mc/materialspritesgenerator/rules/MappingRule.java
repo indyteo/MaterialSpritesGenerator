@@ -1,5 +1,12 @@
 package fr.theoszanto.mc.materialspritesgenerator.rules;
 
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.AppendMappingRule;
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.ExactMappingRule;
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.OverwriteMappingRule;
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.PrefixMappingRule;
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.PrependMappingRule;
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.RegExpMappingRule;
+import fr.theoszanto.mc.materialspritesgenerator.rules.abstracts.SuffixMappingRule;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.intellij.lang.annotations.Language;

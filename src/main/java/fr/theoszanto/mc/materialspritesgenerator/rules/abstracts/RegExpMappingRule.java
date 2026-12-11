@@ -1,5 +1,6 @@
-package fr.theoszanto.mc.materialspritesgenerator.rules;
+package fr.theoszanto.mc.materialspritesgenerator.rules.abstracts;
 
+import fr.theoszanto.mc.materialspritesgenerator.rules.MappingRule;
 import org.intellij.lang.annotations.Language;
 
 import java.util.regex.Pattern;
