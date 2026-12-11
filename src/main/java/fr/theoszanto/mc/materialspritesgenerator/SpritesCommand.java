@@ -15,7 +15,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 public class SpritesCommand implements CommandExecutor {
-	@SuppressWarnings("UnstableApiUsage")
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (args.length != 0) {

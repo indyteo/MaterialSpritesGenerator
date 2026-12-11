@@ -41,7 +41,6 @@ public final class HeadMappingRule implements MappingRule {
 		return head(this.base.process(name), this.hat);
 	}
 
-	@SuppressWarnings("UnstableApiUsage") // ResolvableProfile
 	public static Component head(String texture, boolean hat) {
 		return Component.object(ObjectContents.playerHead().skin(ResolvableProfile.resolvableProfile()
 				.addProperty(new ProfileProperty("textures", Base64.getEncoder().encodeToString(

@@ -55,7 +55,6 @@ public class MaterialSprites {
 		return head(textures, true);
 	}
 
-	@SuppressWarnings("UnstableApiUsage") // ResolvableProfile
 	private static Component head(String textures, boolean hat) {
 		return Component.object(ObjectContents.playerHead().skin(ResolvableProfile.resolvableProfile()
 				.addProperty(new ProfileProperty("textures", Base64.getEncoder().encodeToString(
