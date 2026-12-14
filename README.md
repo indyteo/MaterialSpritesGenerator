@@ -28,6 +28,40 @@ This project relies on manually written mappings, that are used to transform mat
 You can help improve the results either by improving the mapping rules, or add "exceptions", which are basically exact matching rules to handle one or a few given materials only.
 Some materials don't have any sprite available, because the game does not provide them. Such materials were assigned manually selected head textures for completeness.
 
+## Planned features
+
+Here are some features or improvements I want to do with this project. There are no priority nor timeline regarding when they will be done, if they get done at all.
+
+- Proper documentation
+  - Better README file, with an actually helpful [Generate mappings](#generate-mappings) section
+  - Plugin documentation (`config.yml` options, expected behavior, screenshots...)
+  - Some javadocs
+- Better errors handling
+  - HTTP requests, stream reads, JSON deserializations...
+- Configurable mapping rules (instead of hard-coded ones)
+- Improved / new command(s) to help debugging / testing
+  - `/sprites search <search>` to filter generated sprites by name, material, ID...
+  - Interactive dialogs
+    - "Filter" button
+    - Clickable sprites to see them in chat
+  - `/atlas <key> [<search>]` to view all sprites of an atlas
+  - `/headsprite <texture>` to see a sprite from custom head texture data
+  - `/rule <material>` to see which rule applied to a material
+  - Using modern Brigadier API
+- Custom resource packs support
+- External API to make a sprite from an item
+  - Respecting `minecraft:item_model` material
+  - Supporting `minecraft:custom_model_data` overridden textures
+  - Respecting potion and leather armor colors
+  - With utilities like MiniMessage resolvers
+- Side-project (or submodule?) mapping entity types to custom head sprites
+
 ## License
 
 This project is licensed under the terms of the [MIT](LICENSE.txt) license.
+
+## AI usage
+
+**No AI was used by the original creator of this project (@indyteo)** to write code, documentation, comments, nor to generate ideas, features or assets. Contributors may or may not use AI tools to contribute, but **MUST** disclose their usage if doing so.
+
+**Everything is and will be manually reviewed by original creator**, so please avoid submitting huge amount of AI-generated code just for the sake of it.
